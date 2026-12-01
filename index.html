@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSA Library Management System — Interactive UI</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a30;
+      --panel-2: #18223e;
+      --border: #27355c;
+      --text: #eef2ff;
+      --muted: #9fb0d8;
+      --accent: #4f7cff;
+      --accent-hover: #3b68eb;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 3px;
+    }
+
+    .badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .badge.student {
+      color: #60a5fa;
+      border-color: #2563eb;
+    }
+
+    .badge.librarian {
+      color: #4ade80;
+      border-color: #16a34a;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      font-size: 1.08rem;
+      margin-bottom: 12px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .stat-box .label {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .stat-box .value {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      margin-top: 10px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    button {
+      margin-top: 12px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+    }
+
+    button.secondary {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    button.danger {
+      background: var(--danger);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .msg {
+      padding: 11px 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+    }
+
+    .msg.ok {
+      border-color: #16a34a;
+      color: #86efac;
+    }
+
+    .msg.err {
+      border-color: #dc2626;
+      color: #fca5a5;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      background: var(--panel-2);
+    }
+
+    .status-avail {
+      color: #4ade80;
+      font-weight: 600;
+    }
+
+    .status-issued {
+      color: #fbbf24;
+      font-weight: 600;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .log-list {
+      max-height: 180px;
+      overflow-y: auto;
+      font-family: Consolas, monospace;
+      font-size: 0.82rem;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    .log-item {
+      padding: 3px 0;
+      border-bottom: 1px dashed rgba(159, 176, 216, 0.15);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Library Management System</h1>
+        <p>Singly Linked List Catalog • FIFO Waitlist Queue • LIFO History Stack</p>
+      </div>
+      <div class="btn-row" style="align-items: center;">
+        <span id="syncBadge" class="badge">Passcode Sync: Checking...</span>
+        <span id="roleBadge" class="badge">Logged Out</span>
+        <button id="logoutBtn" class="secondary hidden" style="margin-top: 0;" onclick="logoutUser()">Switch Role / Exit</button>
+      </div>
+    </header>
+
+    <div id="alertBox" class="msg hidden"></div>
+
+    <!-- LOGIN SCREEN -->
+    <section id="loginSection" class="grid-2">
+      <div class="card">
+        <h2>Student Login</h2>
+        <p style="color: var(--muted); font-size: 0.88rem;">
+          View availability, issue a book, or return a book. Session automatically exits after Issue or Return.
+        </p>
+        <label for="studentNameInput">Student Full Name</label>
+        <input id="studentNameInput" type="text" placeholder="e.g., Rabia Haroon" />
+
+        <label for="studentCmsInput">6-Digit CMS ID</label>
+        <input id="studentCmsInput" type="text" maxlength="6" placeholder="e.g., 559729" />
+
+        <button onclick="loginStudent()">Login as Student</button>
+      </div>
+
+      <div class="card">
+        <h2>Librarian Admin Login</h2>
+        <p style="color: var(--muted); font-size: 0.88rem;">
+          Enter the passcode configured in <code>main.cpp</code> (<code>LIBRARIAN_PASSCODE</code>).
+        </p>
+        <label for="librarianPassInput">Librarian Passcode</label>
+        <input id="librarianPassInput" type="password" placeholder="Enter C++ Librarian Passcode" />
+
+        <button onclick="loginLibrarian()">Login as Librarian</button>
+      </div>
+    </section>
+
+    <!-- MAIN PORTAL -->
+    <section id="portalSection" class="hidden">
+      <div class="stats">
+        <div class="stat-box">
+          <div class="label">Total Books</div>
+          <div id="statTotal" class="value">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="label">Available Books</div>
+          <div id="statAvail" class="value">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="label">Issued Books</div>
+          <div id="statIssued" class="value">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="label">Active User</div>
+          <div id="statUser" class="value" style="font-size: 1rem; margin-top: 8px;">-</div>
+        </div>
+      </div>
+
+      <!-- STUDENT ACTIONS -->
+      <div id="studentPanel" class="grid-2 hidden">
+        <div class="card">
+          <h2>Issue Book</h2>
+          <label for="stuIssueId">Book ID</label>
+          <input id="stuIssueId" type="number" placeholder="e.g., 101" />
+          <button onclick="studentIssueBook()">Issue Book & Exit</button>
+        </div>
+
+        <div class="card">
+          <h2>Return Book</h2>
+          <label for="stuReturnId">Book ID</label>
+          <input id="stuReturnId" type="number" placeholder="e.g., 101" />
+          <button class="secondary" onclick="studentReturnBook()">Return Book & Exit</button>
+        </div>
+      </div>
+
+      <!-- LIBRARIAN ACTIONS -->
+      <div id="librarianPanel" class="hidden">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Add New Book</h2>
+            <label for="addBookId">Book ID</label>
+            <input id="addBookId" type="number" placeholder="e.g., 106" />
+
+            <label for="addBookTitle">Book Title</label>
+            <input id="addBookTitle" type="text" placeholder="e.g., Operating Systems" />
+
+            <label for="addBookAuthor">Author Name</label>
+            <input id="addBookAuthor" type="text" placeholder="e.g., Abraham Silberschatz" />
+
+            <button onclick="librarianAddBook()">Add Book</button>
+          </div>
+
+          <div class="card">
+            <h2>Remove Book</h2>
+            <label for="remBookId">Book ID to Remove</label>
+            <input id="remBookId" type="number" placeholder="e.g., 106" />
+            <button class="danger" onclick="librarianRemoveBook()">Remove Book</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>Issue Book to Student</h2>
+            <label for="libIssueId">Book ID</label>
+            <input id="libIssueId" type="number" placeholder="e.g., 101" />
+
+            <label for="libStudentName">Student Full Name</label>
+            <input id="libStudentName" type="text" placeholder="e.g., Ayesha Khan" />
+
+            <label for="libStudentCms">Student 6-Digit CMS ID</label>
+            <input id="libStudentCms" type="text" maxlength="6" placeholder="e.g., 559730" />
+
+            <button onclick="librarianIssueBook()">Issue Book</button>
+          </div>
+
+          <div class="card">
+            <h2>Return Book</h2>
+            <label for="libReturnId">Book ID to Return</label>
+            <input id="libReturnId" type="number" placeholder="e.g., 101" />
+            <button class="secondary" onclick="librarianReturnBook()">Return Book</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Administrative Controls</h2>
+          <div class="btn-row">
+            <button onclick="setSortMode('catalog')">Catalog Order</button>
+            <button class="secondary" onclick="setSortMode('id')">Sort by ID</button>
+            <button class="secondary" onclick="setSortMode('title')">Sort by Title</button>
+            <button class="secondary" onclick="librarianUndo()">Undo Last Action</button>
+            <button class="secondary" onclick="toggleIssuedCatalog()">Toggle Student Issue Catalog</button>
+          </div>
+
+          <label for="waitlistBookId">Inspect Book Waitlist (Book ID)</label>
+          <div class="btn-row" style="align-items: center;">
+            <input id="waitlistBookId" type="number" placeholder="e.g., 101" style="max-width: 220px; margin-top: 8px;" />
+            <button class="secondary" onclick="inspectWaitlist()">View Waitlist</button>
+          </div>
+          <div id="waitlistOutput" style="margin-top: 10px; color: var(--muted); font-size: 0.9rem;"></div>
+        </div>
+
+        <div id="issuedCatalogCard" class="card hidden">
+          <h2>Student Issued Books Catalog (Name & 6-Digit CMS ID)</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Book ID</th>
+                <th>Book Title</th>
+                <th>Student Name</th>
+                <th>6-Digit CMS ID</th>
+              </tr>
+            </thead>
+            <tbody id="issuedCatalogBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- BOOKS CATALOG -->
+      <div class="card">
+        <h2>Books Catalog & Availability</h2>
+        <table>
+          <thead>
+            <tr id="catalogHeadRow">
+              <th>ID</th>
+              <th>Title</th>
+              <th>Author</th>
+              <th>Availability</th>
+              <th>Waitlist</th>
+            </tr>
+          </thead>
+          <tbody id="catalogBody"></tbody>
+        </table>
+      </div>
+
+      <!-- OPERATION LOG -->
+      <div class="card">
+        <h2>Operation Trace Log</h2>
+        <div id="logBox" class="log-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let syncedPasscode = "LIB-2026";
+    let currentRole = null; // "student" | "librarian" | null
+    let currentUser = { name: "", cms: "" };
+    let sortMode = "catalog"; // "catalog" | "id" | "title"
+
+    // Mirroring the initial books seeded in main.cpp
+    function generateInitialBooks() {
+      const catalogData = [
+        ["Introduction to Algorithms", "Thomas H. Cormen"],
+        ["The C++ Programming Language", "Bjarne Stroustrup"],
+        ["Clean Code", "Robert C. Martin"],
+        ["Artificial Intelligence: A Modern Approach", "Stuart Russell"],
+        ["Computer Networking: A Top-Down Approach", "James F. Kurose"],
+        ["Data Structures and Algorithm Analysis in C++", "Mark Allen Weiss"],
+        ["Operating System Concepts", "Abraham Silberschatz"],
+        ["Database System Concepts", "Avi Silberschatz"],
+        ["Computer Networks", "Andrew S. Tanenbaum"],
+        ["Design Patterns: Elements of Reusable Object-Oriented Software", "Erich Gamma"],
+        ["The Pragmatic Programmer", "Andrew Hunt"],
+        ["Structure and Interpretation of Computer Programs", "Harold Abelson"],
+        ["Computer Systems: A Programmer's Perspective", "Randal E. Bryant"],
+        ["Compilers: Principles, Techniques, and Tools", "Alfred V. Aho"],
+        ["Deep Learning", "Ian Goodfellow"],
+        ["Pattern Recognition and Machine Learning", "Christopher M. Bishop"],
+        ["Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow", "Aurelien Geron"],
+        ["Grokking Algorithms", "Aditya Y. Bhargava"],
+        ["Algorithms", "Robert Sedgewick"],
+        ["Effective C++", "Scott Meyers"],
+        ["More Effective C++", "Scott Meyers"],
+        ["Effective Modern C++", "Scott Meyers"],
+        ["C++ Primer", "Stanley B. Lippman"],
+        ["You Don't Know JS Yet: Get Started", "Kyle Simpson"],
+        ["JavaScript: The Good Parts", "Douglas Crockford"],
+        ["Eloquent JavaScript", "Marijn Haverbeke"],
+        ["Python Crash Course", "Eric Matthes"],
+        ["Automate the Boring Stuff with Python", "Al Sweigart"],
+        ["Fluent Python", "Luciano Ramalho"],
+        ["Think Python", "Allen B. Downey"],
+        ["Discrete Mathematics and Its Applications", "Kenneth H. Rosen"],
+        ["Concrete Mathematics", "Ronald L. Graham"],
+        ["Linear Algebra and Its Applications", "Gilbert Strang"],
+        ["Probability and Statistics for Engineers and Scientists", "Ronald E. Walpole"],
+        ["Computer Organization and Design", "David A. Patterson"],
+        ["Digital Design and Computer Architecture", "David Money Harris"],
+        ["Modern Operating Systems", "Andrew S. Tanenbaum"],
+        ["Operating Systems: Three Easy Pieces", "Remzi H. Arpaci-Dusseau"],
+        ["Designing Data-Intensive Applications", "Martin Kleppmann"],
+        ["Database Internals", "Alex Petrov"],
+        ["SQL Antipatterns", "Bill Karwin"],
+        ["TCP/IP Illustrated, Volume 1", "Kevin R. Fall"],
+        ["Unix Network Programming", "W. Richard Stevens"],
+        ["Cryptography and Network Security", "William Stallings"],
+        ["Computer Security: Principles and Practice", "William Stallings"],
+        ["The Web Application Hacker's Handbook", "Dafydd Stuttard"],
+        ["Hacking: The Art of Exploitation", "Jon Erickson"],
+        ["Information Security: Principles and Practice", "Mark Stamp"],
+        ["Zero Trust Networks", "Evan Gilman"],
+        ["Site Reliability Engineering", "Betsy Beyer"],
+        ["The Phoenix Project", "Gene Kim"],
+        ["The DevOps Handbook", "Gene Kim"],
+        ["Continuous Delivery", "Jez Humble"],
+        ["Accelerate", "Nicole Forsgren"],
+        ["Refactoring: Improving the Design of Existing Code", "Martin Fowler"],
+        ["Working Effectively with Legacy Code", "Michael Feathers"],
+        ["Domain-Driven Design", "Eric Evans"],
+        ["Clean Architecture", "Robert C. Martin"],
+        ["The Clean Coder", "Robert C. Martin"],
+        ["Code Complete", "Steve McConnell"],
+        ["Software Engineering", "Ian Sommerville"],
+        ["Mythical Man-Month", "Frederick P. Brooks Jr."],
+        ["Peopleware", "Tom DeMarco"],
+        ["Accelerating Cloud Native Architecture", "Russ Miles"],
+        ["Kubernetes in Action", "Marko Luksa"],
+        ["Docker Deep Dive", "Nigel Poulton"],
+        ["Linux Command Line and Shell Scripting Bible", "Richard Blum"],
+        ["How Linux Works", "Brian Ward"],
+        ["The Linux Programming Interface", "Michael Kerrisk"],
+        ["Git Pro", "Scott Chacon"],
+        ["Algorithms Unlocked", "Thomas H. Cormen"],
+        ["Algorithm Design", "Jon Kleinberg"],
+        ["The Algorithm Design Manual", "Steven S. Skiena"],
+        ["Competitive Programming 4", "Steven Halim"],
+        ["Introduction to the Theory of Computation", "Michael Sipser"],
+        ["Automata and Computability", "Dexter C. Kozen"],
+        ["Artificial Intelligence: Foundations of Computational Agents", "David L. Poole"],
+        ["Reinforcement Learning: An Introduction", "Richard S. Sutton"],
+        ["Speech and Language Processing", "Daniel Jurafsky"],
+        ["Natural Language Processing with Python", "Steven Bird"],
+        ["The Hundred-Page Machine Learning Book", "Andriy Burkov"],
+        ["Interpretable Machine Learning", "Christoph Molnar"],
+        ["Bayesian Data Analysis", "Andrew Gelman"],
+        ["Think Stats", "Allen B. Downey"],
+        ["Naked Statistics", "Charles Wheelan"],
+        ["Head First Design Patterns", "Eric Freeman"],
+        ["Head First Object-Oriented Analysis and Design", "Brett McLaughlin"],
+        ["Head First Java", "Kathy Sierra"],
+        ["Java: The Complete Reference", "Herbert Schildt"],
+        ["Effective Java", "Joshua Bloch"],
+        ["Spring in Action", "Craig Walls"],
+        ["Learning SQL", "Alan Beaulieu"],
+        ["High Performance MySQL", "Baron Schwartz"],
+        ["PostgreSQL: Up and Running", "Regina O. Obe"],
+        ["MongoDB: The Definitive Guide", "Shannon Bradshaw"],
+        ["Distributed Systems", "Maarten van Steen"],
+        ["Cloud Computing: Concepts, Technology & Architecture", "Thomas Erl"],
+        ["Microservices Patterns", "Chris Richardson"],
+        ["Building Microservices", "Sam Newman"],
+        ["The Art of Computer Programming", "Donald E. Knuth"]
+      ];
+
+      return catalogData.map(([title, author], idx) => ({
+        id: 101 + idx,
+        title,
+        author,
+        isIssued: false,
+        borrowerName: "",
+        borrowerCms: "",
+        waitlist: []
+      }));
+    }
+
+    let books = generateInitialBooks();
+
+    let historyStack = [];
+
+    function addLog(text) {
+      const box = document.getElementById("logBox");
+      const div = document.createElement("div");
+      div.className = "log-item";
+      const time = new Date().toLocaleTimeString();
+      div.textContent = `[${time}] ${text}`;
+      box.prepend(div);
+    }
+
+    function showAlert(text, type = "ok") {
+      const box = document.getElementById("alertBox");
+      box.textContent = text;
+      box.className = `msg ${type}`;
+    }
+
+    function clearAlert() {
+      const box = document.getElementById("alertBox");
+      box.className = "msg hidden";
+      box.textContent = "";
+    }
+
+    async function loadCppPasscode() {
+      const badge = document.getElementById("syncBadge");
+      try {
+        const res = await fetch("/api/config", { cache: "no-store" });
+        if (!res.ok) throw new Error("Config unavailable");
+        const data = await res.json();
+        if (data && data.librarianPasscode) {
+          syncedPasscode = String(data.librarianPasscode);
+          badge.textContent = "Passcode Sync: Linked with C++";
+          badge.className = "badge librarian";
+          return;
+        }
+      } catch (_) {
+        // Fallback when opened directly outside server.py
+      }
+      badge.textContent = `Passcode Sync: Fallback (${syncedPasscode})`;
+      badge.className = "badge";
+    }
+
+    function isValidSixDigitCms(cms) {
+      return /^\d{6}$/.test(cms.trim());
+    }
+
+    function loginStudent() {
+      clearAlert();
+      const name = document.getElementById("studentNameInput").value.trim();
+      const cms = document.getElementById("studentCmsInput").value.trim();
+
+      if (!name) {
+        showAlert("Please enter student full name.", "err");
+        return;
+      }
+      if (!isValidSixDigitCms(cms)) {
+        showAlert("Invalid CMS ID. Enter an exact 6-digit numeric CMS ID (e.g., 559729).", "err");
+        return;
+      }
+
+      currentRole = "student";
+      currentUser = { name, cms };
+      sortMode = "catalog";
+      openPortal();
+      addLog(`Student logged in: ${name} (CMS: ${cms})`);
+    }
+
+    function loginLibrarian() {
+      clearAlert();
+      const pass = document.getElementById("librarianPassInput").value;
+      if (pass !== syncedPasscode) {
+        showAlert("Incorrect Librarian passcode.", "err");
+        return;
+      }
+
+      document.getElementById("librarianPassInput").value = "";
+      currentRole = "librarian";
+      currentUser = { name: "Chief Librarian", cms: "LIB-ADMIN" };
+      openPortal();
+      addLog("Librarian logged in.");
+    }
+
+    function logoutUser() {
+      currentRole = null;
+      currentUser = { name: "", cms: "" };
+      document.getElementById("portalSection").classList.add("hidden");
+      document.getElementById("loginSection").classList.remove("hidden");
+      document.getElementById("logoutBtn").classList.add("hidden");
+      document.getElementById("roleBadge").textContent = "Logged Out";
+      document.getElementById("roleBadge").className = "badge";
+    }
+
+    function openPortal() {
+      document.getElementById("loginSection").classList.add("hidden");
+      document.getElementById("portalSection").classList.remove("hidden");
+      document.getElementById("logoutBtn").classList.remove("hidden");
+
+      const roleBadge = document.getElementById("roleBadge");
+      if (currentRole === "student") {
+        roleBadge.textContent = `Student: ${currentUser.name} (${currentUser.cms})`;
+        roleBadge.className = "badge student";
+        document.getElementById("studentPanel").classList.remove("hidden");
+        document.getElementById("librarianPanel").classList.add("hidden");
+      } else {
+        roleBadge.textContent = "Librarian Admin";
+        roleBadge.className = "badge librarian";
+        document.getElementById("studentPanel").classList.add("hidden");
+        document.getElementById("librarianPanel").classList.remove("hidden");
+      }
+
+      renderAll();
+    }
+
+    function findBook(id) {
+      return books.find(b => b.id === Number(id)) || null;
+    }
+
+    function issueBookLogic(bookId, studentName, studentCms) {
+      const book = findBook(bookId);
+      if (!book) {
+        return { ok: false, msg: `Error: Book ID ${bookId} not found.` };
+      }
+
+      if (!book.isIssued) {
+        book.isIssued = true;
+        book.borrowerName = studentName;
+        book.borrowerCms = studentCms;
+        historyStack.push({
+          actionType: "ISSUE",
+          bookId: book.id,
+          studentName,
+          studentCms,
+          prevBorrowerName: "",
+          prevBorrowerCms: ""
+        });
+        return { ok: true, msg: `Book [${book.id}] "${book.title}" issued to ${studentName} (CMS: ${studentCms}).` };
+      }
+
+      // Same student cannot join their own waitlist
+      if (book.borrowerCms === studentCms) {
+        return {
+          ok: false,
+          msg: `You already have Book [${book.id}] "${book.title}" issued under CMS ${studentCms}. Cannot add to your own waitlist.`
+        };
+      }
+
+      if (book.waitlist.some(w => w.cms === studentCms)) {
+        return { ok: false, msg: `Student CMS ${studentCms} is already in the waitlist for Book [${book.id}].` };
+      }
+
+      book.waitlist.push({ name: studentName, cms: studentCms });
+      return {
+        ok: true,
+        msg: `Book [${book.id}] is currently issued. Added ${studentName} (CMS: ${studentCms}) to FIFO waitlist.`
+      };
+    }
+
+    function returnBookLogic(bookId, restrictToStudent, activeCms) {
+      const book = findBook(bookId);
+      if (!book) {
+        return { ok: false, msg: `Error: Book ID ${bookId} not found.` };
+      }
+
+      if (!book.isIssued) {
+        return { ok: false, msg: `Book [${book.id}] is already available.` };
+      }
+
+      if (restrictToStudent && book.borrowerCms !== activeCms) {
+        return { ok: false, msg: `Error: Book [${book.id}] is not issued to your CMS ID (${activeCms}).` };
+      }
+
+      const oldName = book.borrowerName;
+      const oldCms = book.borrowerCms;
+
+      historyStack.push({
+        actionType: "RETURN",
+        bookId: book.id,
+        studentName: oldName,
+        studentCms: oldCms,
+        prevBorrowerName: oldName,
+        prevBorrowerCms: oldCms
+      });
+
+      if (book.waitlist.length > 0) {
+        const nextStudent = book.waitlist.shift(); // FIFO dequeue
+        book.isIssued = true;
+        book.borrowerName = nextStudent.name;
+        book.borrowerCms = nextStudent.cms;
+        return {
+          ok: true,
+          msg: `Book [${book.id}] returned by ${oldName} (${oldCms}) and reassigned to next in waitlist: ${nextStudent.name} (${nextStudent.cms}).`
+        };
+      }
+
+      book.isIssued = false;
+      book.borrowerName = "";
+      book.borrowerCms = "";
+      return {
+        ok: true,
+        msg: `Book [${book.id}] returned by ${oldName} (${oldCms}). Book is now available.`
+      };
+    }
+
+    // Student actions auto-exit session after Issue or Return
+    function studentIssueBook() {
+      clearAlert();
+      const id = parseInt(document.getElementById("stuIssueId").value, 10);
+      if (isNaN(id)) {
+        showAlert("Please enter a valid Book ID.", "err");
+        return;
+      }
+
+      const res = issueBookLogic(id, currentUser.name, currentUser.cms);
+      addLog(res.msg);
+      document.getElementById("stuIssueId").value = "";
+      document.getElementById("studentNameInput").value = "";
+      document.getElementById("studentCmsInput").value = "";
+
+      logoutUser();
+      showAlert(`${res.msg} Student session ended.`, res.ok ? "ok" : "err");
+    }
+
+    function studentReturnBook() {
+      clearAlert();
+      const id = parseInt(document.getElementById("stuReturnId").value, 10);
+      if (isNaN(id)) {
+        showAlert("Please enter a valid Book ID.", "err");
+        return;
+      }
+
+      const res = returnBookLogic(id, true, currentUser.cms);
+      addLog(res.msg);
+      document.getElementById("stuReturnId").value = "";
+      document.getElementById("studentNameInput").value = "";
+      document.getElementById("studentCmsInput").value = "";
+
+      logoutUser();
+      showAlert(`${res.msg} Student session ended.`, res.ok ? "ok" : "err");
+    }
+
+    function librarianAddBook() {
+      clearAlert();
+      const id = parseInt(document.getElementById("addBookId").value, 10);
+      const title = document.getElementById("addBookTitle").value.trim();
+      const author = document.getElementById("addBookAuthor").value.trim();
+
+      if (isNaN(id) || !title || !author) {
+        showAlert("Enter valid Book ID, Title, and Author.", "err");
+        return;
+      }
+      if (findBook(id)) {
+        showAlert(`Error: Book ID ${id} already exists.`, "err");
+        return;
+      }
+
+      books.push({
+        id,
+        title,
+        author,
+        isIssued: false,
+        borrowerName: "",
+        borrowerCms: "",
+        waitlist: []
+      });
+
+      document.getElementById("addBookId").value = "";
+      document.getElementById("addBookTitle").value = "";
+      document.getElementById("addBookAuthor").value = "";
+
+      const msg = `Book added: [${id}] ${title}`;
+      addLog(msg);
+      showAlert(msg, "ok");
+      renderAll();
+    }
+
+    function librarianRemoveBook() {
+      clearAlert();
+      const id = parseInt(document.getElementById("remBookId").value, 10);
+      if (isNaN(id)) {
+        showAlert("Enter a valid Book ID to remove.", "err");
+        return;
+      }
+
+      const idx = books.findIndex(b => b.id === id);
+      if (idx === -1) {
+        showAlert(`Error: Book ID ${id} not found.`, "err");
+        return;
+      }
+
+      const removedTitle = books[idx].title;
+      books.splice(idx, 1);
+      document.getElementById("remBookId").value = "";
+
+      const msg = `Book removed: [${id}] ${removedTitle}`;
+      addLog(msg);
+      showAlert(msg, "ok");
+      renderAll();
+    }
+
+    function librarianIssueBook() {
+      clearAlert();
+      const id = parseInt(document.getElementById("libIssueId").value, 10);
+      const studentName = document.getElementById("libStudentName").value.trim();
+      const studentCms = document.getElementById("libStudentCms").value.trim();
+
+      if (isNaN(id) || !studentName) {
+        showAlert("Enter valid Book ID and Student Name.", "err");
+        return;
+      }
+      if (!isValidSixDigitCms(studentCms)) {
+        showAlert("Student CMS ID must be an exact 6-digit number.", "err");
+        return;
+      }
+
+      const res = issueBookLogic(id, studentName, studentCms);
+      addLog(res.msg);
+      showAlert(res.msg, res.ok ? "ok" : "err");
+      renderAll();
+    }
+
+    function librarianReturnBook() {
+      clearAlert();
+      const id = parseInt(document.getElementById("libReturnId").value, 10);
+      if (isNaN(id)) {
+        showAlert("Enter a valid Book ID to return.", "err");
+        return;
+      }
+
+      const res = returnBookLogic(id, false, "");
+      addLog(res.msg);
+      showAlert(res.msg, res.ok ? "ok" : "err");
+      renderAll();
+    }
+
+    function librarianUndo() {
+      clearAlert();
+      if (historyStack.length === 0) {
+        showAlert("Nothing to undo.", "err");
+        return;
+      }
+
+      const last = historyStack.pop();
+      const book = findBook(last.bookId);
+      if (!book) {
+        showAlert(`Error: Book ID ${last.bookId} not found for undo.`, "err");
+        return;
+      }
+
+      if (last.actionType === "ISSUE") {
+        book.isIssued = false;
+        book.borrowerName = "";
+        book.borrowerCms = "";
+        const msg = `Undo ISSUE: Book [${book.id}] is now AVAILABLE again.`;
+        addLog(msg);
+        showAlert(msg, "ok");
+      } else if (last.actionType === "RETURN") {
+        book.isIssued = true;
+        book.borrowerName = last.prevBorrowerName;
+        book.borrowerCms = last.prevBorrowerCms;
+        const msg = `Undo RETURN: Book [${book.id}] is ISSUED to ${last.prevBorrowerName} (${last.prevBorrowerCms}) again.`;
+        addLog(msg);
+        showAlert(msg, "ok");
+      }
+
+      renderAll();
+    }
+
+    function setSortMode(mode) {
+      sortMode = mode;
+      renderCatalog();
+    }
+
+    function inspectWaitlist() {
+      const id = parseInt(document.getElementById("waitlistBookId").value, 10);
+      const out = document.getElementById("waitlistOutput");
+      if (isNaN(id)) {
+        out.textContent = "Please enter a valid Book ID.";
+        return;
+      }
+      const book = findBook(id);
+      if (!book) {
+        out.textContent = `Error: Book ID ${id} not found.`;
+        return;
+      }
+      if (book.waitlist.length === 0) {
+        out.textContent = `Book [${book.id}] ${book.title} — Waitlist is empty.`;
+      } else {
+        const chain = book.waitlist.map(w => `${w.name} [${w.cms}]`).join(" -> ");
+        out.textContent = `Book [${book.id}] ${book.title} — Waitlist (front -> rear): ${chain}`;
+      }
+    }
+
+    function toggleIssuedCatalog() {
+      const card = document.getElementById("issuedCatalogCard");
+      card.classList.toggle("hidden");
+      renderIssuedCatalog();
+    }
+
+    function renderIssuedCatalog() {
+      const tbody = document.getElementById("issuedCatalogBody");
+      tbody.innerHTML = "";
+      const issuedBooks = books.filter(b => b.isIssued);
+
+      if (issuedBooks.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="color: var(--muted);">No books are currently issued to any student.</td></tr>`;
+        return;
+      }
+
+      issuedBooks.forEach(b => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${b.id}</td>
+          <td>${b.title}</td>
+          <td>${b.borrowerName}</td>
+          <td>${b.borrowerCms}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderStats() {
+      const total = books.length;
+      const issued = books.filter(b => b.isIssued).length;
+      const avail = total - issued;
+
+      document.getElementById("statTotal").textContent = total;
+      document.getElementById("statAvail").textContent = avail;
+      document.getElementById("statIssued").textContent = issued;
+      document.getElementById("statUser").textContent =
+        currentRole === "librarian" ? "Librarian" : `${currentUser.name} (${currentUser.cms})`;
+    }
+
+    function renderCatalog() {
+      const isLib = currentRole === "librarian";
+      const headRow = document.getElementById("catalogHeadRow");
+      headRow.innerHTML = isLib
+        ? `<th>ID</th><th>Title</th><th>Author</th><th>Status</th><th>Borrower (Name & CMS)</th><th>Waitlist Count</th>`
+        : `<th>ID</th><th>Title</th><th>Author</th><th>Availability</th>`;
+
+      let list = books.slice();
+      if (sortMode === "id") {
+        list.sort((a, b) => a.id - b.id);
+      } else if (sortMode === "title") {
+        list.sort((a, b) => a.title.localeCompare(b.title));
+      }
+
+      const tbody = document.getElementById("catalogBody");
+      tbody.innerHTML = "";
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${isLib ? 6 : 4}" style="color: var(--muted);">Catalog is empty.</td></tr>`;
+        return;
+      }
+
+      list.forEach(b => {
+        const tr = document.createElement("tr");
+        const statusHtml = b.isIssued
+          ? `<span class="status-issued">ISSUED</span>`
+          : `<span class="status-avail">AVAILABLE</span>`;
+
+        if (isLib) {
+          const borrowerText = b.isIssued ? `${b.borrowerName} (${b.borrowerCms})` : "-";
+          tr.innerHTML = `
+            <td>${b.id}</td>
+            <td>${b.title}</td>
+            <td>${b.author}</td>
+            <td>${statusHtml}</td>
+            <td>${borrowerText}</td>
+            <td>${b.waitlist.length}</td>
+          `;
+        } else {
+          tr.innerHTML = `
+            <td>${b.id}</td>
+            <td>${b.title}</td>
+            <td>${b.author}</td>
+            <td>${statusHtml}</td>
+          `;
+        }
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderAll() {
+      renderStats();
+      renderCatalog();
+      renderIssuedCatalog();
+    }
+
+    loadCppPasscode();
+  </script>
+</body>
+</html>
